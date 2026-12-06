@@ -1,0 +1,20 @@
+{
+  "name": "speakup-desktop",
+  "version": "1.0.0",
+  "productName": "SpeakUp",
+  "description": "Разговорный тренажёр английского для Windows",
+  "private": true,
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test verification/logic.test.mjs",
+    "package": "node tools/package.cjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "electron": "^42.11.18",
+    "lucide-static": "^1.87.0",
+    "playwright-core": "^1.65.2"
+  }
+}

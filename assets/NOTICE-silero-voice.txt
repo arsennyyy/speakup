@@ -1,0 +1,4 @@
+Russian coaching audio in SpeakUp was generated with Silero TTS v5_6_ru, speaker xenia.
+Model authors: Silero Team, https://github.com/snakers4/silero-models
+Model license: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+See LICENSE-silero.txt. The model weights are used to prepare audio and are outside the packaged app.
