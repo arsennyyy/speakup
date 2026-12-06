@@ -7,6 +7,8 @@ import { coachingManifest, compareWords, diagnose, feedback, feedbackAudio, foll
 import { baseline, questionTopics, routeAudio, topics } from '../src/route-content.mjs';
 import { newRoute, nextRouteLesson, recordRouteLesson, routeEvidence, routeStats } from '../src/route.mjs';
 import { turnTiming } from '../src/turn-timing.mjs';
+import { language, localizedSpeech, setLanguage, t } from '../src/i18n.mjs';
+import { testQuestion, conversation } from '../src/views.mjs';
 
 test('diagnostic distinguishes supported bands and picks an existing lesson', () => {
   const levels = ['A1', 'A2', 'B1', 'B2', 'C1'];
@@ -65,7 +67,32 @@ test('all scripted lines have bundled voice recordings', async () => {
     const wav = await readFile(new URL(`../assets/audio-neural/${key}.wav`, import.meta.url));
     assert.ok(wav.length > 10_000, key);
     assert.equal(wav.readUInt32LE(24), language === 'ru' ? 48000 : 24000, key);
+    if (language === 'ru') {
+      const localized = await readFile(new URL(`../assets/audio-neural/${key}-en.wav`, import.meta.url));
+      assert.ok(localized.length > 10_000, key);
+      assert.equal(localized.readUInt32LE(24), 24000, key);
+    }
   }
+});
+
+test('English switches questions, tasks and correction clips without changing English dialogue audio', () => {
+  setLanguage('en');
+  try {
+    assert.equal(language(), 'en');
+    assert.equal(t('Уровень {0}', ['A2']), 'Level A2');
+    questions.forEach((_, index) => assert.doesNotMatch(testQuestion(index, undefined), /[а-яё]/i));
+    for (const lesson of lessons) {
+      const voice = { phase: 'idle' };
+      for (let step = 0; step < lesson.turns.length; step++) {
+        assert.doesNotMatch(conversation(lesson, { step, history: [] }, voice), /[а-яё]/i);
+      }
+    }
+    assert.deepEqual(localizedSpeech(['voice-again', 'coach-rule-10', 'coach-example-10', 'coffee-0'], 'en'),
+      ['voice-again-en', 'coach-rule-10-en', 'coach-example-10', 'coffee-0']);
+  } finally {
+    setLanguage('ru');
+  }
+  assert.equal(t('Уровень {0}', ['A2']), 'Уровень A2');
 });
 
 test('all adaptive examples satisfy the skill being practiced', () => {

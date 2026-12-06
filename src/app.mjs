@@ -1,3 +1,4 @@
+import { language, localizedSpeech, setLanguage, t } from './i18n.mjs';
 import { drills, lessons, oral, questions } from './content.mjs';
 import { compareWords, diagnose, feedback, feedbackAudio, followUp, spokenCorrection } from './coach.mjs';
 import { beginRecording } from './recorder.mjs';
@@ -6,7 +7,7 @@ import { turnTiming } from './turn-timing.mjs';
 import * as view from './views.mjs';
 
 const storage = 'speakup/profile/v1';
-const initial = { result: null, lastAnswers: [], history: [], draft: null, narrate: true, route: null };
+const initial = { result: null, lastAnswers: [], history: [], draft: null, narrate: true, route: null, language: 'ru' };
 function readProfile() {
   try {
     const saved = JSON.parse(localStorage.getItem(storage));
@@ -18,6 +19,8 @@ function readProfile() {
 }
 
 const profile = readProfile();
+setLanguage(profile.language);
+document.documentElement.lang = language();
 if (profile.result && !profile.route) profile.route = newRoute(profile.result, profile.lastAnswers);
 const root = document.querySelector('#shell');
 let screen = 'home';
@@ -61,7 +64,7 @@ function activePage() {
 function render(focus = false, goTop = false) {
   const y = window.scrollY;
   const [route, page] = activePage();
-  root.innerHTML = view.shell(route, page, engineReady) + (notice ? `<div class="toast" role="status">${view.escape(notice)}</div>` : '');
+  root.innerHTML = view.shell(route, page, engineReady) + (notice ? `<div class="toast" role="status">${view.escape(t(notice))}</div>` : '');
   if (!goTop) window.scrollTo(0, y);
   else window.scrollTo(0, 0);
   if (focus) document.querySelector('#main h1')?.focus({ preventScroll: true });
@@ -183,11 +186,12 @@ function stepKey() {
 }
 
 function speakSequence(clips, group, done) {
+  const playlist = localizedSpeech(clips, language());
   const current = token;
   function next(index) {
     if (token !== current) return;
-    if (index === clips.length) done?.();
-    else void play(clips[index], 1, null, () => next(index + 1), group);
+    if (index === playlist.length) done?.();
+    else void play(playlist[index], 1, null, () => next(index + 1), group);
   }
   next(0);
 }
@@ -383,7 +387,7 @@ function advance() {
     const result = compareWords(practice.item.text, attempt.text);
     storeSession('drill', practice.item, 1);
     navigate('progress');
-    notice = `Упражнение сохранено. Распознано слов: ${result.matched} из ${result.words.length}.`;
+    notice = t("Упражнение сохранено. Распознано слов: {0} из {1}.", [result.matched, result.words.length]);
     render();
     return;
   }
@@ -516,6 +520,15 @@ root.addEventListener('click', event => {
 
 root.addEventListener('input', ({ target }) => {
   if (target.id === 'answer-input') practice.edit = target.value;
+});
+root.addEventListener('change', ({ target }) => {
+  if (target.id !== 'interface-language' || target.value === language()) return;
+  setLanguage(target.value);
+  profile.language = language();
+  document.documentElement.lang = language();
+  save();
+  render();
+  document.querySelector('#interface-language')?.focus({ preventScroll: true });
 });
 root.addEventListener('toggle', ({ target }) => {
   if (!practice) return;

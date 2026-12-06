@@ -19,7 +19,7 @@ async function build() {
     out: process.env.SPEAKUP_PACKAGE_OUT || root,
     tmpdir: temp,
     name: 'SpeakUp',
-    appVersion: '1.0.0',
+    appVersion: require('../package.json').version,
     platform: 'win32',
     arch: 'x64',
     electronVersion: require('electron/package.json').version,

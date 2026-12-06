@@ -1,8 +1,8 @@
 # SpeakUp
 
-SpeakUp is an offline Windows app for practicing spoken English. Take a placement test, get a personal learning path, and talk through situations such as ordering coffee or preparing for an interview. SpeakUp listens to your reply, explains supported corrections in Russian, and plays an example in English.
+SpeakUp is an offline Windows app for practicing spoken English. Take a placement test, get a personal learning path, and talk through situations such as ordering coffee or preparing for an interview. The sidebar language picker switches the interface, exercise instructions, and spoken feedback between English and Russian. Dialogue prompts and examples are in English.
 
-![SpeakUp home screen](verification/home.png)
+![SpeakUp home screen](verification/home-en.png)
 
 [Personal learning path](verification/route.png) · [Hands-free voice practice](verification/live.png) · [Инструкция на русском](README.ru.md)
 

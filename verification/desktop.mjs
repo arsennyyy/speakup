@@ -53,10 +53,18 @@ try {
   assert.equal(await window.evaluate(() => document.querySelector('.hero-art').complete), true);
   await window.evaluate(() => document.fonts.ready);
   await window.screenshot({ path: path.join(root, 'verification', 'home.png') });
+  const languagePicker = window.locator('#interface-language');
+  await languagePicker.selectOption('en');
+  assert.equal(await window.locator('html').getAttribute('lang'), 'en');
+  await window.getByRole('button', { name: 'Check my level' }).waitFor();
+  await window.screenshot({ path: path.join(root, 'verification', 'home-en.png') });
 
-  await window.getByRole('button', { name: 'Проверить уровень' }).click();
-  await check(window, 'Тест на уровень');
-  await window.getByRole('button', { name: 'Начать тест' }).click();
+  await window.getByRole('button', { name: 'Check my level' }).click();
+  await check(window, 'Placement test');
+  await window.getByRole('button', { name: 'Start test' }).click();
+  await window.locator('[data-action="option"][data-index="1"]').click();
+  await languagePicker.selectOption('ru');
+  assert.equal(await window.locator('[data-action="option"][data-index="1"]').getAttribute('aria-pressed'), 'true');
   for (let index = 0; index < questions.length; index++) {
     const question = questions[index];
     if (index === 2) await window.getByRole('button', { name: 'Послушать запись' }).click();
@@ -112,7 +120,11 @@ try {
   await window.getByRole('textbox').fill('How much it is?');
   await window.getByRole('button', { name: 'Разобрать ответ' }).click();
   assert.match(await window.locator('.correction').textContent(), /How much is it\?/);
-  await window.getByRole('button', { name: 'Воспроизвести или остановить разбор' }).click();
+  await languagePicker.selectOption('en');
+  assert.match(await window.locator('.correction').textContent(), /direct question/);
+  await window.getByRole('button', { name: 'Play or stop spoken feedback' }).click();
+  await window.waitForFunction(() => window.playedSpeech.some(clip => clip.includes('/coach-rule-10-en.wav')));
+  await languagePicker.selectOption('ru');
   await window.screenshot({ path: path.join(root, 'verification', 'dialogue.png') });
   await window.getByRole('button', { name: 'Исправить текст' }).click();
   await window.getByRole('textbox').fill('How much is it?');
@@ -138,15 +150,17 @@ try {
   await window.getByRole('button', { name: 'Завершить' }).click();
   await check(window, 'Мой прогресс');
   assert.match(await window.locator('.history-list').textContent(), /Вежливая просьба/);
+  await languagePicker.selectOption('en');
   await app.close();
   app = await launch();
   const reopened = await app.firstWindow();
-  await reopened.getByRole('button', { name: 'Мой прогресс', exact: true }).click();
-  assert.match(await reopened.locator('.history-list').textContent(), /В кофейне/);
+  assert.equal(await reopened.locator('#interface-language').inputValue(), 'en');
+  await reopened.getByRole('button', { name: 'My progress', exact: true }).click();
+  assert.match(await reopened.locator('.history-list').textContent(), /At the café/);
   assert.match(await reopened.locator('.stat-grid').textContent(), /B1/);
-  assert.match(await reopened.locator('.history-list').textContent(), /Голосовая разминка/);
-  await reopened.getByRole('button', { name: 'Мой маршрут', exact: true }).first().click();
-  assert.match(await reopened.locator('.route-hero h2').textContent(), /Связный устный ответ/);
+  assert.match(await reopened.locator('.history-list').textContent(), /Speaking warm-up/);
+  await reopened.getByRole('button', { name: 'My learning path', exact: true }).first().click();
+  assert.match(await reopened.locator('.route-hero h2').textContent(), /Making a complete spoken reply/);
   assert.deepEqual(problems, []);
   assert.deepEqual(externalRequests, []);
   console.log(`Verified ${packaged ? 'packaged executable' : 'source'}: adaptive route, hands-free turns, spoken correction (${liveLatency} ms after automatic stop), manual capture (${speechLatency} ms), branching, drill, persistence, no HTTP requests.`);

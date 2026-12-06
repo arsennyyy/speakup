@@ -2,6 +2,7 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { audioManifest } from '../src/content.mjs';
 import { coachingManifest } from '../src/coach.mjs';
 import { routeAudio } from '../src/route-content.mjs';
+import english from '../src/i18n-en.mjs';
 
 const icons = [
   'activity', 'arrow-down', 'arrow-left', 'arrow-right', 'audio-lines', 'badge-check', 'bed-double', 'book-open',
@@ -32,5 +33,12 @@ for (const subset of ['latin', 'cyrillic']) {
 await copyFile(new URL('../node_modules/@fontsource-variable/manrope/LICENSE', import.meta.url), new URL('../assets/fonts/OFL.txt', import.meta.url));
 await copyFile(new URL('../node_modules/lucide-static/LICENSE', import.meta.url), new URL('../assets/LICENSE-lucide.txt', import.meta.url));
 const dialogue = Object.fromEntries(Object.entries(audioManifest()).map(([key, text]) => [key, ['en', text]]));
+const originals = { ...dialogue, ...coachingManifest(), ...routeAudio() };
+const translated = Object.fromEntries(Object.entries(originals)
+  .filter(([, [language]]) => language === 'ru')
+  .map(([key, [, text]]) => {
+    if (!Object.hasOwn(english, text)) throw new Error(`Missing English narration: ${key}`);
+    return [key + '-en', ['en', english[text]]];
+  }));
 await mkdir(new URL('../.download-cache/', import.meta.url), { recursive: true });
-await writeFile(new URL('../.download-cache/lines.json', import.meta.url), JSON.stringify({ ...dialogue, ...coachingManifest(), ...routeAudio() }));
+await writeFile(new URL('../.download-cache/lines.json', import.meta.url), JSON.stringify({ ...originals, ...translated }));
